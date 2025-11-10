@@ -209,7 +209,8 @@ export function useWebSocket(options: UseWebSocketOptions) {
     }
 
     const ws = wsRef.current
-    if (ws?.readyState === WebSocket.OPEN || ws?.readyState === ws?.OPEN) {
+    const isOpen = ws && (ws.readyState === WebSocket.OPEN || ws.readyState === ws.OPEN)
+    if (isOpen && ws) {
       ws.send(JSON.stringify(messageWithTimestamp))
     } else {
       // Buffer message for when connection is established

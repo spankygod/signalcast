@@ -21,9 +21,10 @@ export const mockMarkets: MockMarket[] = [
     category: 'politics',
     status: 'open',
     endTime: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
-    liquidityScore: 150000,
-    volume24h: 2500000,
-    openInterest: 5000000,
+    liquidityScore: "150000",
+    volume24h: "2500000",
+    openInterest: "5000000",
+    createdAt: new Date(),
     updatedAt: new Date(),
     rawPayload: { source: 'polymarket' }
   },
@@ -38,9 +39,10 @@ export const mockMarkets: MockMarket[] = [
     category: 'politics',
     status: 'open',
     endTime: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    liquidityScore: 120000,
-    volume24h: 1800000,
-    openInterest: 3500000,
+    liquidityScore: "120000",
+    volume24h: "1800000",
+    openInterest: "3500000",
+    createdAt: new Date(),
     updatedAt: new Date(),
     rawPayload: { source: 'kalshi' }
   },
@@ -55,9 +57,10 @@ export const mockMarkets: MockMarket[] = [
     category: 'cryptocurrency',
     status: 'open',
     endTime: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000), // 45 days
-    liquidityScore: 80000,
-    volume24h: 1200000,
-    openInterest: 2000000,
+    liquidityScore: "80000",
+    volume24h: "1200000",
+    openInterest: "2000000",
+    createdAt: new Date(),
     updatedAt: new Date(),
     rawPayload: { source: 'polymarket' }
   },
@@ -72,9 +75,10 @@ export const mockMarkets: MockMarket[] = [
     category: 'cryptocurrency',
     status: 'open',
     endTime: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
-    liquidityScore: 75000,
-    volume24h: 900000,
-    openInterest: 1800000,
+    liquidityScore: "75000",
+    volume24h: "900000",
+    openInterest: "1800000",
+    createdAt: new Date(),
     updatedAt: new Date(),
     rawPayload: { source: 'kalshi' }
   },
@@ -89,9 +93,10 @@ export const mockMarkets: MockMarket[] = [
     category: 'economics',
     status: 'open',
     endTime: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000), // 15 days
-    liquidityScore: 200000,
-    volume24h: 3000000,
-    openInterest: 6000000,
+    liquidityScore: "200000",
+    volume24h: "3000000",
+    openInterest: "6000000",
+    createdAt: new Date(),
     updatedAt: new Date(),
     rawPayload: { source: 'polymarket' }
   }
@@ -328,13 +333,14 @@ export function getMockClusters(params?: {
   let clusters = [...mockClusters]
   
   // Filter by sources
-  if (params?.sources?.length) {
+  const sourceFilter = params?.sources
+  if (sourceFilter?.length) {
     clusters = clusters.filter(cluster => {
       const members = mockClusterMembers.filter(m => m.clusterId === cluster.id)
       const memberMarketIds = members.map(m => m.marketId)
       const memberMarkets = mockMarkets.filter(m => memberMarketIds.includes(m.id))
       const memberSourceIds = memberMarkets.map(m => m.sourceId)
-      return params.sources.some(source => memberSourceIds.includes(source))
+      return sourceFilter.some(source => memberSourceIds.includes(source))
     })
   }
   
@@ -349,10 +355,11 @@ export function getMockClusters(params?: {
   }
   
   // Filter by liquidity threshold
-  if (params?.liquidityThreshold) {
+  const liquidityThreshold = params?.liquidityThreshold
+  if (liquidityThreshold !== undefined) {
     clusters = clusters.filter(cluster => 
       cluster.liquidityScore !== null && 
-      parseFloat(cluster.liquidityScore) >= params.liquidityThreshold
+      parseFloat(cluster.liquidityScore) >= liquidityThreshold
     )
   }
   

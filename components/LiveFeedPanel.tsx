@@ -32,6 +32,33 @@ interface LiveFeedItem {
   }
 }
 
+interface MarketUpdateMessageData {
+  clusterId: string
+  title?: string | null
+  aggregatedProbability?: number
+  sources?: string[]
+}
+
+interface StatusMessageData {
+  tokenExpiry?: string
+  message?: string
+}
+
+function isMarketUpdateData(data: unknown): data is MarketUpdateMessageData {
+  if (!data || typeof data !== "object") {
+    return false
+  }
+  return typeof (data as { clusterId?: unknown }).clusterId === "string"
+}
+
+function isStatusData(data: unknown): data is StatusMessageData {
+  if (!data || typeof data !== "object") {
+    return false
+  }
+  const statusData = data as { tokenExpiry?: unknown; message?: unknown }
+  return typeof statusData.tokenExpiry === "string" || typeof statusData.message === "string"
+}
+
 interface LiveFeedPanelProps {
   wsUrl: string
   token: string | null
@@ -67,6 +94,10 @@ export function LiveFeedPanel({
 
       switch (message.type) {
         case "market_update":
+          if (!isMarketUpdateData(message.data)) {
+            console.warn("Received malformed market update", message.data)
+            break
+          }
           const updateData = message.data
           const feedItem: LiveFeedItem = {
             id: `update-${updateData.clusterId}-${Date.now()}`,
@@ -84,8 +115,10 @@ export function LiveFeedPanel({
           break
 
         case "status":
-          if (message.data?.tokenExpiry) {
-            setTokenExpiry(new Date(message.data.tokenExpiry))
+          if (isStatusData(message.data)) {
+            if (message.data.tokenExpiry) {
+              setTokenExpiry(new Date(message.data.tokenExpiry))
+            }
           }
           break
 
@@ -95,7 +128,7 @@ export function LiveFeedPanel({
             type: "status",
             clusterId: "system",
             clusterTitle: "System",
-            message: message.data?.message || "Connection error",
+            message: isStatusData(message.data) ? message.data.message || "Connection error" : "Connection error",
             timestamp: new Date().toISOString(),
           }
           setFeedItems(prev => [errorItem, ...prev].slice(0, 50))
